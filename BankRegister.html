@@ -1,0 +1,1629 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Bank Register</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 20px;
+            background: #e8eef7;
+            font-family: "Segoe UI",
+                         Tahoma,
+                         Arial,
+                         sans-serif;
+
+            color: #102a43;
+        }
+
+
+        /* Main register container */
+
+        .register-container {
+            width: 1100px;
+            max-width: 100%;
+            margin: auto;
+
+            background:
+                linear-gradient(rgba(255, 255, 255, .85),
+                    rgba(245, 250, 255, .85));
+
+            border: 2px solid #1b4f8a;
+            border-radius: 8px;
+
+            box-shadow:
+                0 4px 12px rgba(0, 0, 0, .15);
+
+            padding: 20px;
+        }
+
+
+        /* Header */
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+
+            margin-bottom: 15px;
+        }
+
+
+        .title {
+            font-size: 28px;
+            font-weight: bold;
+            color: #164a7b;
+        }
+
+
+        .balance-box {
+            font-size: 16px;
+        }
+
+
+        .balance-box input {
+
+            width: 120px;
+            padding: 5px;
+
+            border: 1px solid #4679b8;
+
+            font-family: inherit;
+            text-align: right;
+        }
+
+
+        /* Register table */
+
+        table {
+
+            width: 100%;
+            border-collapse: collapse;
+
+            background: white;
+
+        }
+
+
+        thead {
+
+            background: #1b4f8a;
+            color: white;
+
+        }
+
+
+        th {
+
+            padding: 8px;
+            border: 1px solid #8aa9c9;
+
+            font-size: 14px;
+
+        }
+
+
+        td {
+
+            border: 1px solid #9bb7d4;
+
+            height: 28px;
+
+            padding: 2px 2px;
+
+        }
+
+
+        td input {
+
+            width: 100%;
+            height: 100%;
+
+            border: none;
+
+            padding: 4px;
+
+            font-family: inherit;
+
+            background: transparent;
+
+        }
+
+
+        td input:focus {
+
+            outline:
+                2px solid #2d74c4;
+
+            background: #eef6ff;
+
+        }
+
+	td input.payment,
+	td input.deposit,
+	td input.balance {
+
+	    text-align: right;
+
+	}
+
+        /* Column sizes */
+
+        .date {
+            width: 110px;
+        }
+
+        .description {
+            width: 320px;
+        }
+
+	.clearedMark{
+
+	    cursor: pointer;
+
+	    color: #1f5fbf;
+
+	    font-size: 18px;
+
+	    font-weight: bold;
+
+	    user-select: none;
+
+	    display: inline-block;
+
+	    width: 20px;
+
+	    text-align: center;
+
+	}
+
+	.dateEmpty{
+
+	    color: transparent;
+
+	}
+
+	.clearedCell{
+
+	    text-align: center;
+
+	    vertical-align: middle;
+
+	}
+
+        /* Footer */
+
+        .footer {
+
+            margin-top: 15px;
+
+            display: flex;
+
+            justify-content: space-between;
+
+            color: #345;
+
+            font-size: 14px;
+
+        }
+
+
+        button {
+
+            background: #1b4f8a;
+
+            color: white;
+
+            border: none;
+
+            padding: 6px 14px;
+
+            border-radius: 4px;
+
+            cursor: pointer;
+
+        }
+
+
+        button:hover {
+
+            background: #163b66;
+
+        }
+
+	table input {
+
+	    font-family:
+	        "Segoe UI",
+	        Tahoma,
+	        Arial,
+	        sans-serif;
+
+	    font-size: 14px;
+	    
+	}
+
+    </style>
+
+</head>
+
+
+<body>
+
+
+    <div class="register-container">
+
+
+        <div class="header">
+
+            <div class="title">
+                Bank Transaction Register
+            </div>
+
+
+            <div class="balance-box">
+
+                Opening Balance:
+
+                <input id="openingBalance" type="number" value="0.00" step="0.01">
+
+            </div>
+
+        </div>
+
+
+
+        <table id="registerTable">
+
+
+            <thead>
+
+                <tr>
+
+                    <th class="date">
+                        Date
+                    </th>
+
+
+                    <th class="description">
+                        Description
+                    </th>
+
+
+                    <th class="payment">
+                        Payment
+                    </th>
+
+
+                    <th class="deposit">
+                        Deposit
+                    </th>
+
+		    <th style="width:42px;text-align:center;">✓</th>
+
+                    <th class="balance">
+                        Balance
+                    </th>
+
+
+                </tr>
+
+            </thead>
+
+
+            <tbody id="registerBody">
+
+            </tbody>
+
+
+        </table>
+
+
+
+        <div class="footer">
+
+
+            <div id="pageInfo">
+                Page 1 of 1
+            </div>
+
+
+            <div>
+
+                <input type="file" id="csvFile" accept=".csv" style="display:none">
+
+
+                <button id="previousPage">
+                    Previous
+                </button>
+
+
+                <button id="nextPage">
+                    Next
+                </button>
+
+
+                <button id="importButton">
+                    Import CSV
+                </button>
+
+
+                <button id="exportButton">
+                    Export CSV
+                </button>
+
+
+                <button id="clearButton">
+                    Clear Register
+                </button>
+
+
+            </div>
+
+
+        </div>
+
+
+    </div>
+
+    <script>
+
+        const STORAGE_KEY = "bankRegisterData";
+        const ROWS_PER_PAGE = 20;
+        let currentPage = 1;
+        let transactions = [];
+
+
+        const registerBody =
+            document.getElementById("registerBody");
+
+
+        const openingBalanceInput =
+            document.getElementById("openingBalance");
+
+        function createEmptyTransaction() {
+
+            return {
+
+                date: "",
+                description: "",
+                payment: "",
+                deposit: "",
+		cleared:false,
+                balance: ""
+
+            };
+
+        }
+
+        function saveRegister() {
+
+
+            const data = {
+
+                openingBalance:
+                    openingBalanceInput.value,
+
+		currentPage:
+                    currentPage,
+
+                transactions:
+                    transactions
+
+            };
+
+
+            localStorage.setItem(
+                STORAGE_KEY,
+                JSON.stringify(data)
+            );
+
+
+        }
+
+        function loadRegister() {
+
+
+            const saved =
+                localStorage.getItem(
+                    STORAGE_KEY
+                );
+
+
+            if (!saved) {
+
+                return false;
+
+            }
+
+
+
+            try {
+
+
+                const data =
+                    JSON.parse(saved);
+
+
+
+                openingBalanceInput.value =
+                    data.openingBalance || 0;
+
+
+
+                transactions =
+                    data.transactions;
+
+		transactions.forEach(transaction => {
+
+		    if (transaction.cleared === undefined) {
+
+		        transaction.cleared = false;
+
+		    }
+
+		});
+
+		currentPage = Number(data.currentPage) || 1;
+	        currentPage = Math.min(Math.max(currentPage, 1), getTotalPages());
+
+                return true;
+
+
+            }
+            catch (error) {
+
+
+                console.error(
+                    "Unable to load saved register",
+                    error
+                );
+
+
+                return false;
+
+
+            }
+
+        }
+
+
+
+
+
+
+
+        function clearRegister() {
+
+
+            if (
+                confirm(
+                    "Clear all register data?"
+                )
+            ) {
+
+
+                localStorage.removeItem(
+                    STORAGE_KEY
+                );
+
+
+                openingBalanceInput.value =
+                    0;
+
+
+		currentPage = 1;
+                initializeRegister();
+
+
+            }
+
+
+        }
+
+
+        function initializeRegister() {
+
+
+            transactions = [];
+
+
+            for (let i = 0; i < ROWS_PER_PAGE; i++) {
+
+                transactions.push(
+                    createEmptyTransaction()
+                );
+
+            }
+
+
+            currentPage = 1;
+
+
+            renderRegister();
+
+
+        }
+
+        function calculateAllBalances() {
+
+
+            let balance =
+                parseFloat(
+                    openingBalanceInput.value
+                )
+                || 0;
+
+
+
+            transactions.forEach(t => {
+
+
+                const payment =
+                    parseFloat(t.payment)
+                    || 0;
+
+
+                const deposit =
+                    parseFloat(t.deposit)
+                    || 0;
+
+
+
+                balance =
+                    balance
+                    - payment
+                    + deposit;
+
+
+
+                if (
+                    t.payment ||
+                    t.deposit
+                ) {
+
+                    t.balance =
+                        balance;
+
+                }
+                else {
+
+                    t.balance = "";
+
+                }
+
+
+            });
+
+
+        }
+
+        function getTotalPages() {
+
+            return Math.max(
+                1,
+                Math.ceil(
+                    transactions.length /
+                    ROWS_PER_PAGE
+                )
+            );
+
+        }
+
+
+        function getCurrentPageTransactions() {
+
+            const start =
+                (currentPage - 1)
+                *
+                ROWS_PER_PAGE;
+
+
+            return transactions.slice(
+                start,
+                start + ROWS_PER_PAGE
+            );
+
+        }
+
+
+
+
+        function renderRegister() {
+
+
+            calculateAllBalances();
+
+
+            registerBody.innerHTML = "";
+
+
+
+            const start =
+                (
+                    currentPage - 1
+                )
+                *
+                ROWS_PER_PAGE;
+
+
+
+            const end =
+                start
+                +
+                ROWS_PER_PAGE;
+
+
+
+            const pageTransactions =
+                transactions.slice(
+                    start,
+                    end
+                );
+
+
+
+            pageTransactions.forEach(
+                (transaction, pageIndex) => {
+
+
+                    const realIndex =
+                        start + pageIndex;
+
+
+
+                    const row =
+                        document.createElement("tr");
+
+
+
+                    row.innerHTML = `
+
+
+<td>
+<input
+class="date ${transaction.date ? "" : "dateEmpty"}"
+type="date"
+value="${transaction.date}"
+data-index="${realIndex}"
+data-field="date">
+</td>
+
+
+<td>
+<input
+class="description"
+maxlength="60"
+value="${transaction.description}"
+data-index="${realIndex}"
+data-field="description">
+</td>
+
+
+<td>
+<input
+class="payment"
+type="number"
+step="0.01"
+value="${transaction.payment}"
+data-index="${realIndex}"
+data-field="payment">
+</td>
+
+
+<td>
+<input
+class="deposit"
+type="number"
+step="0.01"
+value="${transaction.deposit}"
+data-index="${realIndex}"
+data-field="deposit">
+</td>
+
+<td class="clearedCell">
+    <span
+        class="clearedMark"
+        data-index="${realIndex}">
+        ${transaction.cleared ? "✓" : "&nbsp;"}
+    </span>
+</td>
+
+<td>
+<input
+class="balance"
+readonly
+value="${transaction.balance === ""
+                            ?
+                            ""
+                            :
+                            formatCurrency(
+                                transaction.balance
+                            )
+                        }">
+</td>
+
+
+`;
+
+
+
+                    registerBody.appendChild(row);
+
+
+
+                }
+            );
+
+
+
+            attachEvents();
+
+
+
+            updatePageInfo();
+
+
+        }
+
+	function handleClearedToggle(event){
+
+	    const mark = event.target;
+
+	    const index = Number(mark.dataset.index);
+
+	    transactions[index].cleared = !transactions[index].cleared;
+
+	    mark.innerHTML = transactions[index].cleared ? "✓" : "&nbsp;";
+
+	    saveRegister();
+
+	}
+
+
+        function attachEvents() {
+
+
+            const inputs =
+                registerBody.querySelectorAll(
+                    "input:not(.balance)"
+                );
+
+
+
+            inputs.forEach(input => {
+
+
+                input.addEventListener(
+                    "input",
+                    handleInput
+                );
+
+
+                input.addEventListener(
+                    "keydown",
+                    handleKeyboard
+                );
+
+
+            });
+
+	    document.querySelectorAll(".clearedMark").forEach(mark => {
+
+	        mark.addEventListener(
+	            "click",
+	            handleClearedToggle
+	        );
+
+	    });
+
+        }
+
+        function updateBalanceCells() {
+
+
+            const rows =
+                registerBody.querySelectorAll("tr");
+
+
+            const start =
+                (
+                    currentPage - 1
+                )
+                *
+                ROWS_PER_PAGE;
+
+
+
+            rows.forEach(
+                (row, index) => {
+
+
+                    const balanceCell =
+                        row.querySelector(".balance");
+
+
+                    const transaction =
+                        transactions[
+                        start + index
+                        ];
+
+
+
+                    balanceCell.value =
+                        transaction.balance === ""
+                            ?
+                            ""
+                            :
+                            formatCurrency(
+                                transaction.balance
+                            );
+
+
+                }
+            );
+
+        }
+
+
+
+
+
+
+
+        function handleInput(event) {
+
+
+            const input =
+                event.target;
+
+
+            const index =
+                Number(
+                    input.dataset.index
+                );
+
+
+            const field =
+                input.dataset.field;
+
+
+
+            transactions[index][field] =
+                input.value;
+
+	    if(field === "date"){
+
+	        if(input.value){
+
+	            input.classList.remove("dateEmpty");
+
+ 		} else {
+
+	            input.classList.add("dateEmpty");
+
+		}
+
+	    }
+
+            ensureNextPage();
+
+            calculateAllBalances();
+
+
+            updateBalanceCells();
+
+
+            saveRegister();
+
+
+        }
+
+
+
+
+
+
+
+
+        function handleKeyboard(event) {
+
+
+            const input =
+                event.target;
+
+
+            const fields = [
+                "date",
+                "description",
+                "payment",
+                "deposit"
+            ];
+
+
+
+            const currentIndex =
+                Number(
+                    input.dataset.index
+                );
+
+
+
+            const currentField =
+                input.dataset.field;
+
+
+
+            const currentColumn =
+                fields.indexOf(
+                    currentField
+                );
+
+
+
+            let targetIndex =
+                currentIndex;
+
+
+            let targetColumn =
+                currentColumn;
+
+
+
+            if (event.key === "Tab") {
+
+
+                event.preventDefault();
+
+
+                if (event.shiftKey) {
+
+                    targetColumn--;
+
+
+                    if (targetColumn < 0) {
+
+                        targetColumn =
+                            fields.length - 1;
+
+                        targetIndex--;
+
+                    }
+
+                }
+                else {
+
+
+                    targetColumn++;
+
+
+                    if (
+                        targetColumn >=
+                        fields.length
+                    ) {
+
+                        targetColumn = 0;
+
+                        targetIndex++;
+
+                    }
+
+                }
+
+
+            }
+
+
+
+            else if (event.key === "Enter" ||
+                event.key === "ArrowDown") {
+
+
+                event.preventDefault();
+
+                targetIndex++;
+
+            }
+
+
+
+            else if (event.key === "ArrowUp") {
+
+
+                event.preventDefault();
+
+                targetIndex--;
+
+            }
+
+
+
+            else if (event.key === "ArrowLeft") {
+
+
+                event.preventDefault();
+
+                targetColumn--;
+
+            }
+
+
+
+            else if (event.key === "ArrowRight") {
+
+
+                event.preventDefault();
+
+                targetColumn++;
+
+            }
+
+
+
+            else {
+
+                return;
+
+            }
+
+
+
+
+
+            if (targetColumn < 0) {
+
+                targetColumn =
+                    fields.length - 1;
+
+                targetIndex--;
+
+            }
+
+
+
+            if (
+                targetColumn >=
+                fields.length
+            ) {
+
+                targetColumn = 0;
+
+                targetIndex++;
+
+            }
+
+
+
+            if (targetIndex < 0) {
+
+                targetIndex = 0;
+
+            }
+
+
+
+            if (
+                targetIndex >=
+                transactions.length
+            ) {
+
+                targetIndex =
+                    transactions.length - 1;
+
+            }
+
+
+
+            const nextField =
+                fields[targetColumn];
+
+
+
+            /*
+               If target is outside current page,
+               change page first.
+            */
+
+            const targetPage =
+                Math.floor(
+                    targetIndex /
+                    ROWS_PER_PAGE
+                ) + 1;
+
+
+
+            if (targetPage !== currentPage) {
+
+                currentPage =
+                    targetPage;
+
+
+                renderRegister();
+
+            }
+
+
+
+            const nextInput =
+                document.querySelector(
+                    `[data-index="${targetIndex}"][data-field="${nextField}"]`
+                );
+
+
+
+            if (nextInput) {
+
+                nextInput.focus();
+
+                nextInput.select();
+
+            }
+
+
+        }
+
+
+
+
+
+
+        function updateBalances() {
+
+            calculateAllBalances();
+
+            renderRegister();
+
+            saveRegister();
+
+        }
+
+
+        function exportCSV() {
+
+
+            let csv =
+                "Date,Description,Payment,Deposit,Cleared\n";
+
+
+            transactions.forEach(t => {
+
+		const cleared = t.cleared ? "Y" : "";
+
+                csv +=
+                    `"${t.date}","${t.description}",` +
+                    `"${t.payment}","${t.deposit}","${cleared}"\n`;
+
+
+            });
+
+
+
+            const blob =
+                new Blob(
+                    [csv],
+                    {
+                        type: "text/csv"
+                    }
+                );
+
+
+
+            const url =
+                URL.createObjectURL(blob);
+
+
+
+            const link =
+                document.createElement("a");
+
+
+
+            link.href = url;
+
+
+            link.download =
+                "BankRegister.csv";
+
+
+
+            link.click();
+
+
+
+            URL.revokeObjectURL(url);
+
+
+        }
+
+
+
+
+
+
+
+
+        function importCSV(event) {
+
+
+            const file =
+                event.target.files[0];
+
+
+
+            if (!file) {
+
+                return;
+
+            }
+
+
+
+            const reader =
+                new FileReader();
+
+
+
+            reader.onload =
+                function (e) {
+
+
+
+                    const lines =
+                        e.target.result
+                            .split("\n")
+                            .slice(1);
+
+
+
+                    transactions = [];
+
+
+
+                    lines.forEach(line => {
+
+
+                        if (line.trim() === "") {
+
+                            return;
+
+                        }
+
+
+
+                        const parts =
+                            line
+                                .match(
+                                    /(".*?"|[^",]+)(?=\s*,|\s*$)/g
+                                );
+
+
+
+                        if (!parts) {
+
+                            return;
+
+                        }
+
+
+
+                        transactions.push({
+
+
+                            date:
+                                cleanCSV(parts[0]),
+
+
+                            description:
+                                cleanCSV(parts[1]),
+
+
+                            payment:
+                                cleanCSV(parts[2]),
+
+
+                            deposit:
+                                cleanCSV(parts[3]),
+
+			    cleared:
+			        parts.length > 4 &&
+			        cleanCSV(parts[4]).toUpperCase() === "Y",
+
+                            balance: ""
+
+
+                        });
+
+
+                    });
+
+
+
+                    while (
+                        transactions.length
+                        <
+                        ROWS_PER_PAGE
+                    ) {
+
+                        transactions.push(
+
+                            createEmptyTransaction()
+
+                        );
+
+                    }
+
+                    currentPage = 1;
+
+                    renderRegister();
+
+                    saveRegister();
+
+
+                };
+
+
+
+            reader.readAsText(file);
+
+
+        }
+
+
+
+
+
+
+
+        function cleanCSV(value) {
+
+
+            return value
+                .replace(/^"/, "")
+                .replace(/"$/, "");
+
+
+        }
+
+
+
+
+
+
+        function formatCurrency(value) {
+
+
+            return value.toLocaleString(
+                "en-US",
+                {
+                    style: "currency",
+                    currency: "USD"
+                }
+            );
+
+        }
+
+        function changePage(direction) {
+
+
+            const newPage =
+                currentPage + direction;
+
+
+
+            if (
+                newPage < 1 ||
+                newPage > getTotalPages()
+            ) {
+
+                return;
+
+            }
+
+
+
+            currentPage =
+                newPage;
+
+
+            renderRegister();
+            saveRegister();
+        }
+
+        function ensureNextPage() {
+
+
+            if (
+                transactions.length === 0
+                ||
+                transactions.length %
+                ROWS_PER_PAGE !== 0
+            ) {
+
+                return;
+
+            }
+
+
+
+            const lastPageStart =
+                transactions.length
+                -
+                ROWS_PER_PAGE;
+
+
+
+            const lastPage =
+                transactions.slice(
+                    lastPageStart
+                );
+
+
+
+            const hasData =
+                lastPage.some(t =>
+                    t.date ||
+                    t.description ||
+                    t.payment ||
+                    t.deposit
+                );
+
+
+
+            if (hasData) {
+
+
+                for (
+                    let i = 0;
+                    i < ROWS_PER_PAGE;
+                    i++
+                ) {
+
+                    transactions.push(
+                        createEmptyTransaction()
+                    );
+
+                }
+
+            }
+
+        }
+
+        function createEmptyTransaction() {
+
+            return {
+
+                date: "",
+                description: "",
+                payment: "",
+                deposit: "",
+		cleared:false,
+                balance: ""
+
+            };
+
+        }
+
+	function updatePageInfo(){
+
+	    const totalPages =  getTotalPages();
+
+	    currentPage = Math.min(
+	        Math.max(currentPage, 1),
+	        totalPages
+	    );
+
+	    document.getElementById("pageInfo").textContent =
+	        `Page ${currentPage} of ${totalPages}`;
+
+	    document.getElementById("previousPage").disabled =
+	        currentPage === 1;
+
+	    document.getElementById("nextPage").disabled =
+ 	       currentPage === totalPages;
+
+	}
+
+        openingBalanceInput.addEventListener(
+            "input",
+            function () {
+
+                updateBalances();
+
+                saveRegister();
+
+            }
+        );
+
+
+        if (!loadRegister()) {
+
+            initializeRegister();
+
+        }
+        else {
+
+            renderRegister();
+
+        }
+
+
+
+        document
+            .getElementById("clearButton")
+            .addEventListener(
+                "click",
+                clearRegister
+            );
+
+
+
+        document
+            .getElementById("exportButton")
+            .addEventListener(
+                "click",
+                exportCSV
+            );
+
+
+
+        document
+            .getElementById("importButton")
+            .addEventListener(
+                "click",
+                function () {
+
+                    document
+                        .getElementById("csvFile")
+                        .click();
+
+                }
+            );
+
+        document
+            .getElementById("previousPage")
+            .addEventListener(
+                "click",
+                function () {
+
+                    changePage(-1);
+
+                }
+            );
+
+
+
+        document
+            .getElementById("nextPage")
+            .addEventListener(
+                "click",
+                function () {
+
+                    changePage(1);
+
+                }
+            );
+
+        document
+            .getElementById("csvFile")
+            .addEventListener(
+                "change",
+                importCSV
+            );
+
+
+
+
+    </script>
+
+
+</body>
+
+</html>
